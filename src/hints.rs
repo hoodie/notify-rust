@@ -1,8 +1,5 @@
 #![cfg_attr(rustfmt, rustfmt_skip)]
 
-#[cfg(all(feature = "zbus", unix, not(target_os = "macos")))]
-use zbus::zvariant;
-
 #[cfg(all(unix, not(target_os = "macos")))]
 pub(crate) mod message;
 
@@ -160,13 +157,13 @@ fn test_hints_to_map() {
         .finalize();
 
      assert_eq!(hints_to_map(&n1), maplit::hashmap!{
-         "foo" => zvariant::Value::Str("bar2".into()),
-         "f00" => zvariant::Value::Str("bar3".into())
+         "foo" => zbus::Variant::Str("bar2".into()),
+         "f00" => zbus::Variant::Str("bar3".into())
      });
 }
 
 #[cfg(all(feature = "zbus", unix, not(target_os = "macos")))]
-pub(crate) fn hints_to_map(notification: &Notification) -> HashMap::<&str, zvariant::Value<'_>> {
+pub(crate) fn hints_to_map(notification: &Notification) -> HashMap::<&str, zbus::Variant<'_>> {
     notification
         .get_hints()
         .map(Into::into)
@@ -174,36 +171,36 @@ pub(crate) fn hints_to_map(notification: &Notification) -> HashMap::<&str, zvari
 }
 
 #[cfg(all(feature = "zbus", unix, not(target_os = "macos")))]
-impl<'a> From<&'a Hint> for (&'a str, zvariant::Value<'a>) {
+impl<'a> From<&'a Hint> for (&'a str, zbus::Variant<'a>) {
     fn from(val: &'a Hint) -> Self {
         use self::constants::*;
         match val {
-            Hint::ActionIcons(value)       => (ACTION_ICONS   , zvariant::Value::Bool(*value)), // bool
-            Hint::Category(value)          => (CATEGORY       , zvariant::Value::Str(value.as_str().into())),
-            Hint::DesktopEntry(value)      => (DESKTOP_ENTRY  , zvariant::Value::Str(value.as_str().into())),
+            Hint::ActionIcons(value)       => (ACTION_ICONS   , zbus::Variant::Bool(*value)), // bool
+            Hint::Category(value)          => (CATEGORY       , zbus::Variant::Str(value.as_str().into())),
+            Hint::DesktopEntry(value)      => (DESKTOP_ENTRY  , zbus::Variant::Str(value.as_str().into())),
 
             #[cfg(all(feature = "zbus", feature = "images_no_default_features", unix, not(target_os = "macos")))]
             //Hint::ImageData(image)         => (image_spec(*crate::SPEC_VERSION).as_str(), ImagePayload::from(*image).into()),
             Hint::ImageData(image)         => (
                 image_spec_str(*crate::SPEC_VERSION),
-                zvariant::Value::Structure(
+                zbus::Variant::Structure(
                     image.to_tuple().into()
                 )
             ),
 
 
-            Hint::ImagePath(value)         => (IMAGE_PATH     , zvariant::Value::Str(value.as_str().into())),
-            Hint::Resident(value)          => (RESIDENT       , zvariant::Value::Bool(*value)), // bool
-            Hint::SoundFile(value)         => (SOUND_FILE     , zvariant::Value::Str(value.as_str().into())),
-            Hint::SoundName(value)         => (SOUND_NAME     , zvariant::Value::Str(value.as_str().into())),
-            Hint::SuppressSound(value)     => (SUPPRESS_SOUND , zvariant::Value::Bool(*value)),
-            Hint::Transient(value)         => (TRANSIENT      , zvariant::Value::Bool(*value)),
-            Hint::X(value)                 => (X              , zvariant::Value::I32(*value)),
-            Hint::Y(value)                 => (Y              , zvariant::Value::I32(*value)),
-            Hint::Urgency(value)           => (URGENCY        , zvariant::Value::U8(*value as u8)),
-            Hint::Custom(key, val)         => (key.as_str()   , zvariant::Value::Str(val.as_str().into())),
-            Hint::CustomInt(key, val)      => (key.as_str()   , zvariant::Value::I32(*val)),
-            Hint::Invalid                  => (INVALID        , zvariant::Value::Str(INVALID.into()))
+            Hint::ImagePath(value)         => (IMAGE_PATH     , zbus::Variant::Str(value.as_str().into())),
+            Hint::Resident(value)          => (RESIDENT       , zbus::Variant::Bool(*value)), // bool
+            Hint::SoundFile(value)         => (SOUND_FILE     , zbus::Variant::Str(value.as_str().into())),
+            Hint::SoundName(value)         => (SOUND_NAME     , zbus::Variant::Str(value.as_str().into())),
+            Hint::SuppressSound(value)     => (SUPPRESS_SOUND , zbus::Variant::Bool(*value)),
+            Hint::Transient(value)         => (TRANSIENT      , zbus::Variant::Bool(*value)),
+            Hint::X(value)                 => (X              , zbus::Variant::I32(*value)),
+            Hint::Y(value)                 => (Y              , zbus::Variant::I32(*value)),
+            Hint::Urgency(value)           => (URGENCY        , zbus::Variant::U8(*value as u8)),
+            Hint::Custom(key, val)         => (key.as_str()   , zbus::Variant::Str(val.as_str().into())),
+            Hint::CustomInt(key, val)      => (key.as_str()   , zbus::Variant::I32(*val)),
+            Hint::Invalid                  => (INVALID        , zbus::Variant::Str(INVALID.into()))
         }
     }
 }
