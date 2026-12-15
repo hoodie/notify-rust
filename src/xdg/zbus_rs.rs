@@ -142,7 +142,10 @@ async fn wait_for_action_signal(
         .unwrap();
     proxy.add_match_rule(close_signal_rule).await.unwrap();
 
-    while let Ok(Some(msg)) = zbus::MessageStream::from(connection).try_next().await {
+    // One stream for the whole wait: a server may send several signals at once,
+    // and a message that arrives while no stream exists is dropped.
+    let mut stream = zbus::MessageStream::from(connection);
+    while let Ok(Some(msg)) = stream.try_next().await {
         let header = msg.header();
         if let zbus::message::Type::Signal = header.message_type() {
             match header.member() {
