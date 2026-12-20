@@ -48,10 +48,10 @@ image = { version = "0.25", optional = true, default-features = false }
 zbus = { version = "6", optional = true, default-features = false, features = ["proxy"] }
 serde = { version = "1", features = ["derive"], optional = true }
 env_logger = { version = "0.11", optional = true }                      # TODO: remove from here
-futures-lite = { version = "2.6.1" }
+futures-lite = { version = "2.7" }
 
 [target.'cfg(target_os="macos")'.dependencies]
-mac-notification-sys = "0.6.15"
+mac-notification-sys = "0.6.16"
 mac-usernotifications = { version = "0.3.1", optional = true }
 chrono = { version = "0.4", optional = true }
 
