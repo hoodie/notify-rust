@@ -1,5 +1,12 @@
 # Changelog
 
+### [v4.19.1](https://github.com/hoodie/notify-rust/compare/v4.19.0...v4.19.1) (2026-12-20)
+
+#### Fixes
+
+* **zbus:** do not lose signals while waiting for an action
+([a5b6fd5](https://github.com/hoodie/notify-rust/commit/a5b6fd5198f8cd3385314df169cd5c8097df4f8d))
+
 ## [v4.19.0](https://github.com/hoodie/notify-rust/compare/v4.18.2...v4.19.0) (2026-11-08)
 
 ### Features
@@ -410,7 +417,7 @@ closes [#88](https://github.com/hoodie/notify-rust/issues/88)
 * **deps:** update rust crate image to 0.23
 ([1dd236d](https://github.com/hoodie/notify-rust/commit/1dd236d95b9bd47ea4cbfd75d648ba6e93d8a9a0))
 
-## [v4.0.0](https://github.com/hoodie/notify-rust/compare/v3.6.3...v4.0.0) (2020-06-06)
+## [v4.0.0](https://github.com/hoodie/notify-rust/compare/v4.0.0-rc.1...v4.0.0) (2020-06-06)
 
 ### ⚠ BREAKING CHANGE
 
@@ -431,13 +438,53 @@ closes [#69](https://github.com/hoodie/notify-rust/issues/69)
 ([faf3123](https://github.com/hoodie/notify-rust/commit/faf3123bb375a58b57930727da9a09df49830c3e))
 * restructure modules and exports
 ([45be84c](https://github.com/hoodie/notify-rust/commit/45be84ce976ac3a18d674df7a412ec638861e6b0))
-* .image() no longer silently fails
-([8b215bd](https://github.com/hoodie/notify-rust/commit/8b215bd8dfd31655711c522553bb130552930201))
 
 ### Fixes
 
 * reexport NotificationHandle
 ([00edbc9](https://github.com/hoodie/notify-rust/commit/00edbc9a2e44db642d02abfcb6931f0e3bb77563))
+
+## [v4.0.0-rc.1](https://github.com/hoodie/notify-rust/compare/v4.0.0-beta.4...v4.0.0-rc.1) (2020-05-16)
+
+## [v4.0.0-beta.4](https://github.com/hoodie/notify-rust/compare/v4.0.0-beta.3...v4.0.0-beta.4) (2020-05-02)
+
+### Features
+
+* **windows:** additions to the API (#69)
+([65cc95b](https://github.com/hoodie/notify-rust/commit/65cc95bc226cea24f02f73fc2e98f1561f6aad5f)),
+closes [#69](https://github.com/hoodie/notify-rust/issues/69)
+
+## [v4.0.0-beta.3](https://github.com/hoodie/notify-rust/compare/v4.0.0-beta.2...v4.0.0-beta.3) (2020-03-11)
+
+### Features
+
+* make notification non-exhaustive
+([d22cb41](https://github.com/hoodie/notify-rust/commit/d22cb41c1fb210682e81234f0720eb7fb90e17f1))
+
+## [v4.0.0-beta.2](https://github.com/hoodie/notify-rust/compare/v4.0.0-beta.1...v4.0.0-beta.2) (2020-02-02)
+
+### Fixes
+
+* reexport NotificationHandle
+([dde1c5d](https://github.com/hoodie/notify-rust/commit/dde1c5dc09fb6110763d6d0837f6228770231244))
+
+## [v4.0.0-beta.1](https://github.com/hoodie/notify-rust/compare/v4.0.0-alpha.3...v4.0.0-beta.1) (2020-02-02)
+
+### Features
+
+* make error non-exhaustive
+([ff38f15](https://github.com/hoodie/notify-rust/commit/ff38f15c708db42e6c3d92f1b04be7a4758e5ffe))
+
+## [v4.0.0-alpha.3](https://github.com/hoodie/notify-rust/compare/v3.6.3...v4.0.0-alpha.3) (2019-12-07)
+
+### Features
+
+* drop redundant name prefixes
+([fce6cfd](https://github.com/hoodie/notify-rust/commit/fce6cfdcf7214b2f61d61411a1d401129e933c19))
+* rearranged modules
+([a1b2b9a](https://github.com/hoodie/notify-rust/commit/a1b2b9af8e936d479dd4c8066e22b62a62adb589))
+* .image() no longer silently fails
+([8b215bd](https://github.com/hoodie/notify-rust/commit/8b215bd8dfd31655711c522553bb130552930201))
 
 ### [v3.6.3](https://github.com/hoodie/notify-rust/compare/v3.6.2...v3.6.3) (2019-11-02)
 
