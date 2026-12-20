@@ -22,18 +22,18 @@ mod conversion {
 
     #[test]
     fn str_into_urgency() {
-        let u0: Urgency = "low".try_into().unwrap();
+        let u0: Urgency = "low".parse().unwrap();
         assert_eq!(u0, Urgency::Low);
     }
 
     #[test]
     fn urgency_from_str() {
-        assert_eq!(Urgency::try_from("low").ok(), Some(Urgency::Low));
-        assert_eq!(Urgency::try_from("medium").ok(), Some(Urgency::Normal));
-        assert_eq!(Urgency::try_from("Normal").ok(), Some(Urgency::Normal));
-        assert_eq!(Urgency::try_from("NoRmaL").ok(), Some(Urgency::Normal));
-        assert_eq!(Urgency::try_from("High").ok(), Some(Urgency::Critical));
-        assert_eq!(Urgency::try_from("Hi").ok(), Some(Urgency::Critical));
-        assert_eq!(Urgency::try_from("Critical").ok(), Some(Urgency::Critical));
+        assert_eq!("low".parse().ok(), Some(Urgency::Low));
+        assert_eq!("medium".parse().ok(), Some(Urgency::Normal));
+        assert_eq!("Normal".parse().ok(), Some(Urgency::Normal));
+        assert_eq!("NoRmaL".parse().ok(), Some(Urgency::Normal));
+        assert_eq!("High".parse().ok(), Some(Urgency::Critical));
+        assert_eq!("Hi".parse().ok(), Some(Urgency::Critical));
+        assert_eq!("Critical".parse().ok(), Some(Urgency::Critical));
     }
 }

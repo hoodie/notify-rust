@@ -34,11 +34,11 @@ pub enum Urgency {
     Critical = 2,
 }
 
-impl TryFrom<&str> for Urgency {
-    type Error = crate::error::Error;
+impl core::str::FromStr for Urgency {
+    type Err = crate::error::Error;
 
     #[rustfmt::skip]
-    fn try_from(string: &str) -> Result<Urgency, Self::Error> {
+    fn from_str(string: &str) -> Result<Self, Self::Err> {
         match string.to_lowercase().as_ref() {
             "low"      |
             "lo"       => Ok(Urgency::Low),
