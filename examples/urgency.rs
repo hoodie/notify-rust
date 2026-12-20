@@ -36,7 +36,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     notification
         .summary("Urgency from String")
         .body("This uses 'high' which maps to Critical")
-        .urgency("high".try_into()?);
+        .urgency("high".parse()?);
 
     #[cfg(all(unix, not(target_os = "macos")))]
     notification.icon("dialog-warning");
