@@ -29,6 +29,9 @@ use zbus_rs::bus;
 #[cfg(all(feature = "dbus", feature = "zbus"))]
 mod bus;
 
+#[cfg(all(test, feature = "zbus"))]
+mod tests;
+
 // #[cfg(all(feature = "server", feature = "dbus", unix, not(target_os = "macos")))]
 // pub mod server_dbus;
 
@@ -77,22 +80,26 @@ impl NotificationHandle {
     #[cfg(feature = "dbus")]
     pub(crate) fn for_dbus(
         id: u32,
+        server: Option<String>,
         connection: DbusConnection,
         notification: Notification,
     ) -> NotificationHandle {
         NotificationHandle {
-            inner: dbus_rs::DbusNotificationHandle::new(id, connection, notification).into(),
+            inner: dbus_rs::DbusNotificationHandle::new(id, server, connection, notification)
+                .into(),
         }
     }
 
     #[cfg(feature = "zbus")]
     pub(crate) fn for_zbus(
         id: u32,
+        server: Option<zbus::names::OwnedUniqueName>,
         connection: zbus::Connection,
         notification: Notification,
     ) -> NotificationHandle {
         NotificationHandle {
-            inner: zbus_rs::ZbusNotificationHandle::new(id, connection, notification).into(),
+            inner: zbus_rs::ZbusNotificationHandle::new(id, server, connection, notification)
+                .into(),
         }
     }
 
