@@ -19,20 +19,25 @@ pub mod bus;
 mod handle;
 pub use handle::DbusNotificationHandle;
 
+/// The bus itself: its name, its interface and the sender of its signals.
+const DBUS_NAME: &str = "org.freedesktop.DBus";
+const NAME_HAS_NO_OWNER: &str = "org.freedesktop.DBus.Error.NameHasNoOwner";
+
 pub fn send_notification_via_connection(
     notification: &Notification,
     id: u32,
     connection: &Connection,
-) -> Result<u32> {
+) -> Result<(u32, Option<String>)> {
     send_notification_via_connection_at_bus(notification, id, connection, Default::default())
 }
 
+/// Returns the notification's id, and the unique name of the server that gave it.
 pub fn send_notification_via_connection_at_bus(
     notification: &Notification,
     id: u32,
     connection: &Connection,
     bus: NotificationBus,
-) -> Result<u32> {
+) -> Result<(u32, Option<String>)> {
     let mut message = build_message("Notify", bus);
     let timeout: i32 = notification.timeout.into();
     message.append_items(&[
@@ -48,9 +53,10 @@ pub fn send_notification_via_connection_at_bus(
 
     let reply = connection.send_with_reply_and_block(message, 2000)?;
 
+    let server = reply.sender().map(|name| name.to_string());
     match reply.get_items().first() {
-        Some(MessageItem::UInt32(ref id)) => Ok(*id),
-        _ => Ok(0),
+        Some(MessageItem::UInt32(ref id)) => Ok((*id, server)),
+        _ => Ok((0, server)),
     }
 }
 
@@ -67,10 +73,12 @@ pub fn connect_and_send_notification_at_bus(
 ) -> Result<DbusNotificationHandle> {
     let connection = Connection::get_private(BusType::Session)?;
     let inner_id = notification.id.unwrap_or(0);
-    let id = send_notification_via_connection_at_bus(notification, inner_id, &connection, bus)?;
+    let (id, server) =
+        send_notification_via_connection_at_bus(notification, inner_id, &connection, bus)?;
 
     Ok(DbusNotificationHandle::new(
         id,
+        server,
         connection,
         notification.clone(),
     ))
@@ -164,15 +172,39 @@ pub fn get_server_information() -> Result<ServerInformation> {
 /// No need to use this, check out `Notification::show_and_wait_for_action(FnOnce(action:&str))`
 pub fn handle_action(id: u32, func: impl ResponseHandler) -> Result<()> {
     let connection = Connection::get_private(BusType::Session)?;
-    wait_for_action_signal(&connection, id, func)
+    match name_owner(&connection, crate::xdg::NOTIFICATION_DEFAULT_BUS) {
+        Ok(server) => wait_for_action_signal(&connection, id, Some(&server), func),
+        Err(e) if e.name() == Some(NAME_HAS_NO_OWNER) => Ok(()),
+        Err(e) => Err(e.into()),
+    }
 }
 
-// Listens for the `ActionInvoked(UInt32, String)` signal.
+/// The unique name that owns `name`.
+fn name_owner(connection: &Connection, name: &str) -> std::result::Result<String, dbus::Error> {
+    let message = Message::new_method_call(
+        DBUS_NAME,
+        "/org/freedesktop/DBus",
+        DBUS_NAME,
+        "GetNameOwner",
+    )
+    .unwrap()
+    .append1(name);
+    connection
+        .send_with_reply_and_block(message, 2000)?
+        .read1()
+        .map_err(Into::into)
+}
+
+/// Waits for `server` to tell what became of the notification. Returns without calling `handler`
+/// if `server` leaves the bus: no other program can answer for it.
 fn wait_for_action_signal(
     connection: &Connection,
     id: u32,
+    server: Option<&str>,
     handler: impl ResponseHandler,
 ) -> Result<()> {
+    let Some(server) = server else { return Ok(()) };
+
     connection.add_match(&format!(
         "interface='{}',member='ActionInvoked'",
         NOTIFICATION_INTERFACE
@@ -182,8 +214,27 @@ fn wait_for_action_signal(
         NOTIFICATION_INTERFACE
     ))?;
 
+    connection.add_match(&format!(
+        "sender='{DBUS_NAME}',member='NameOwnerChanged',arg0='{server}'"
+    ))?;
+
+    // It may have left before the rule above was in place.
+    if name_owner(connection, server).is_err_and(|e| e.name() == Some(NAME_HAS_NO_OWNER)) {
+        return Ok(());
+    }
+
     for item in connection.iter(1000) {
         if let ConnectionItem::Signal(message) = item {
+            // A match rule does not hold back a signal addressed to this connection.
+            match message.sender().as_deref() {
+                Some(sender) if sender == server => {}
+                Some(DBUS_NAME) => match message.get3::<&str, &str, &str>() {
+                    (Some(name), _, Some("")) if name == server => break,
+                    _ => continue,
+                },
+                _ => continue,
+            }
+
             let items = message.get_items();
 
             let (path, interface, member) = (
